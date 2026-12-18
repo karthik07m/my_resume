@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Bricolage_Grotesque } from 'next/font/google'
 import resume from '@/data/resume.json'
 import { useEmail } from '@/lib/email'
@@ -34,8 +34,8 @@ const projects = [...resume.projects].sort((a, b) => Number(b.name.includes('App
 
 // Chapters, oldest first. A degree that explains a break between two jobs becomes a chapter of its own,
 // so the gap reads as study, not silence.
-type Chapter = { key: string; start: number; end: number; label: string } & ({ kind: 'job'; job: Job } | { kind: 'study'; edu: Edu })
-const NOW = toMonths('Present')
+type Chapter = { key: string; start: number; label: string; years: string; sub: string } & ({ kind: 'job'; job: Job } | { kind: 'study'; edu: Edu })
+const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 const CHAPTERS: Chapter[] = (() => {
     const jobs = [...resume.experience].reverse()
     const out: Chapter[] = []
@@ -47,17 +47,13 @@ const CHAPTERS: Chapter[] = (() => {
                 const [a, b] = e.period.split(' to ').map(Number)
                 return a >= from && b <= to
             })
-            if (edu) out.push({ key: edu.degree, kind: 'study', edu, start: toMonths(prev.end), end: toMonths(job.start), label: edu.degree.split(' ')[0] })
+            if (edu) out.push({ key: slug(edu.degree), kind: 'study', edu, start: toMonths(prev.end), label: edu.degree.split(' ')[0], years: edu.period.replace(' to ', ' – '), sub: 'Full-time study' })
         }
-        out.push({ key: job.company + job.start, kind: 'job', job, start: toMonths(job.start), end: toMonths(job.end), label: job.company.replace(/ (Inc|Limited|Technologies)$/, '') })
+        const [a, b] = [year(job.start), job.end === 'Present' ? 'Now' : year(job.end)]
+        out.push({ key: slug(`${job.company} ${job.start}`), kind: 'job', job, start: toMonths(job.start), label: job.company.replace(/ (Inc|Limited|Technologies)$/, ''), years: a === b ? a : `${a} – ${b}`, sub: job.role })
     })
     return out
 })()
-const RAIL_START = CHAPTERS[0].start
-const pos = (m: number) => ((m - RAIL_START) / (NOW - RAIL_START)) * 100
-const FIRST_YEAR = Number(year(resume.experience.at(-1)!.start))
-// The rail is drawn only in the browser: "now" moves every month, and the prerendered HTML is from build day.
-const noSubscribe = () => () => {}
 
 const SECTIONS = [
     { id: 'skills', name: 'Skills' },
@@ -240,6 +236,14 @@ function Hero() {
                     </ul>
                 </div>
             </div>
+
+            {/* The short version: where I am now, the clients before, and what else I build with. */}
+            <div className="hero-in [--d:640ms] mt-14 sm:mt-20 pt-8 border-t border-[#141311]/15 grid md:grid-cols-[10rem_1fr_1fr] gap-6 md:gap-10">
+                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#141311]/55">Profile</p>
+                {resume.about.slice(1).map((t) => (
+                    <p key={t} className="text-[17px] leading-relaxed text-[#141311]/80">{t}</p>
+                ))}
+            </div>
         </section>
     )
 }
@@ -303,15 +307,15 @@ function JobBody({ job }: { job: Job }) {
     )
 }
 
-function ChapterView({ c, dir }: { c: Chapter; dir: number }) {
+function ChapterView({ c }: { c: Chapter }) {
     const current = c.kind === 'job' && c.job.end === 'Present'
     return (
         <div className="relative">
             {/* The start year, huge and faint behind the chapter. */}
-            <span className="ghost-year pointer-events-none select-none absolute -bottom-6 left-0 font-[family-name:var(--font-display)] font-extrabold text-[clamp(7rem,22vw,17rem)] leading-none text-[#141311]/[0.05] print:hidden" aria-hidden>
+            <span className="pointer-events-none select-none absolute -bottom-6 left-0 font-[family-name:var(--font-display)] font-extrabold text-[clamp(7rem,22vw,17rem)] leading-none text-[#141311]/[0.05] print:hidden" aria-hidden>
                 {Math.floor(c.start / 12)}
             </span>
-            <div className={`relative grid lg:grid-cols-[0.9fr_1.1fr] gap-8 lg:gap-16 ${dir < 0 ? 'chapter-prev' : 'chapter-next'}`}>
+            <div className="reveal relative grid lg:grid-cols-[0.9fr_1.1fr] gap-8 lg:gap-16">
                 {c.kind === 'job' ? (
                     <>
                         <div>
@@ -346,81 +350,79 @@ function ChapterView({ c, dir }: { c: Chapter; dir: number }) {
     )
 }
 
+// Newest first, the way recruiters read a résumé.
+const STACK = [...CHAPTERS].reverse()
+
 function Experience() {
-    const [[idx, dir], set] = useState<[number, number]>([CHAPTERS.length - 1, 1])
-    const go = (to: number) => {
-        const n = Math.max(0, Math.min(CHAPTERS.length - 1, to))
-        if (n !== idx) set([n, n > idx ? 1 : -1])
+    const lenisRef = useLenis()
+    const [active, setActive] = useState(STACK[0].key)
+    const bar = useRef<HTMLDivElement>(null)
+    const tabs = useRef<HTMLOListElement>(null)
+
+    // Every job is on the page, so Ctrl+F finds any client or skill. The tabs are a jump list that follows your scroll.
+    useEffect(() => {
+        const io = new IntersectionObserver(
+            (entries) => entries.forEach((e) => { if (e.isIntersecting) setActive(e.target.id.slice(4)) }),
+            { rootMargin: '-35% 0px -60% 0px' },
+        )
+        STACK.forEach((c) => { const el = document.getElementById(`job-${c.key}`); if (el) io.observe(el) })
+        return () => io.disconnect()
+    }, [])
+
+    // On a phone the tabs scroll sideways: keep the active one centred without moving the page.
+    useEffect(() => {
+        const ol = tabs.current, li = ol?.children[STACK.findIndex((c) => c.key === active)] as HTMLElement | undefined
+        if (ol && li && ol.scrollWidth > ol.clientWidth) ol.scrollBy({ left: li.getBoundingClientRect().left - ol.getBoundingClientRect().left - (ol.clientWidth - li.offsetWidth) / 2, behavior: 'smooth' })
+    }, [active])
+
+    const jump = (key: string) => {
+        // Aim at the content, not the article, so its top padding doesn't push the heading down.
+        const el = document.getElementById(`job-${key}`)?.firstElementChild as HTMLElement | null
+        if (!el) return
+        // Land below the site header and, where it sticks, the tab bar.
+        const sticky = bar.current && getComputedStyle(bar.current).position === 'sticky' ? bar.current.offsetHeight : 0
+        const top = el.getBoundingClientRect().top + window.scrollY - (64 + sticky + 24)
+        if (lenisRef.current) lenisRef.current.scrollTo(top)
+        else window.scrollTo({ top, behavior: 'smooth' })
     }
-    const c = CHAPTERS[idx]
-    const inBrowser = useSyncExternalStore(noSubscribe, () => true, () => false)
-    const ticks = inBrowser ? Array.from({ length: new Date().getFullYear() - FIRST_YEAR + 1 }, (_, i) => FIRST_YEAR + i) : []
 
     return (
         <section id="experience" className="mx-auto max-w-[1240px] px-4 sm:px-8 py-20 sm:py-28">
             <Kicker n="02" label="Experience" aside={`${year(resume.experience.at(-1)!.start)} – now`} />
-            <div className="mt-12 sm:mt-16 flex flex-wrap items-end justify-between gap-6">
-                <BigTitle a="Where I've" b="worked." />
-                <p className="max-w-[30ch] text-[#141311]/60 print:hidden">One chapter at a time. Pick one on the timeline below, or use the arrow keys.</p>
-            </div>
+            <div className="mt-12 sm:mt-16"><BigTitle a="Where I've" b="worked." /></div>
 
-            {/* Screen: one chapter. Print: every job, in order. */}
-            <div
-                className="mt-14 sm:mt-20 lg:min-h-[28rem] outline-none print:hidden"
-                tabIndex={0}
-                aria-live="polite"
-                onKeyDown={(e) => {
-                    if (e.key === 'ArrowLeft') go(idx - 1)
-                    if (e.key === 'ArrowRight') go(idx + 1)
-                }}
-            >
-                <ChapterView key={c.key} c={c} dir={dir} />
-            </div>
-            <div className="hidden print:block mt-10 space-y-10">
-                {resume.experience.map((job) => (
-                    <div key={job.company + job.start}>
-                        <p className="font-semibold">{job.role}, {job.company} · {job.start} – {job.end}</p>
-                        {job.client && <p className="text-sm">Client: {job.client}</p>}
-                        <div className="mt-2"><JobBody job={job} /></div>
-                    </div>
-                ))}
-            </div>
-
-            {/* The year rail: every chapter as a segment, the current one filled. */}
-            <div className="mt-14 flex items-center gap-4 sm:gap-6 print:hidden">
-                <span className="font-mono text-xs text-[#141311]/55 shrink-0 whitespace-nowrap">{String(idx + 1).padStart(2, '0')} / {String(CHAPTERS.length).padStart(2, '0')}</span>
-                <div className="relative flex-1 h-16">
-                    <span className="absolute left-0 right-0 top-8 h-px bg-[#141311]/15" aria-hidden />
-                    {inBrowser && <span className="absolute left-0 top-8 h-px bg-[#141311] transition-[width] duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)]" style={{ width: `${pos(c.end)}%` }} aria-hidden />}
-                    {inBrowser && CHAPTERS.map((ch, i) => {
-                        const on = i === idx
+            {/* Every chapter as a labelled tab, newest first. It sticks under the header where it fits on one row. */}
+            <div ref={bar} className="sticky top-16 z-30 sm:static xl:sticky mt-10 sm:mt-12 -mx-4 sm:mx-0 py-3 bg-[#f3efe6]/90 backdrop-blur-md print:hidden">
+                <ol
+                    ref={tabs}
+                    className="flex gap-2 overflow-x-auto px-4 pb-1 snap-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 xl:grid-cols-6"
+                >
+                    {STACK.map((ch) => {
+                        const on = ch.key === active
                         return (
-                            <button
-                                key={ch.key}
-                                type="button"
-                                onClick={() => go(i)}
-                                aria-label={`${ch.label}, ${Math.floor(ch.start / 12)}`}
-                                aria-pressed={on}
-                                className="group absolute top-0 h-16"
-                                style={{ left: `${pos(ch.start)}%`, width: `max(10px, ${pos(ch.end) - pos(ch.start)}%)` }}
-                            >
-                                <span className={`absolute left-0 bottom-[calc(50%+8px)] whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.12em] transition-all duration-300 ${on ? 'opacity-100 translate-y-0 text-[#c8361f]' : 'opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 text-[#141311]/60'}`}>
-                                    {ch.label}
-                                </span>
-                                <span className={`absolute left-0 right-0 top-[29px] h-[7px] rounded-full transition-colors ${ch.kind === 'study' ? 'border border-dashed border-[#141311]/40' : ''} ${on ? 'bg-[#c8361f]' : ch.kind === 'study' ? 'bg-transparent group-hover:bg-[#141311]/20' : 'bg-[#141311]/25 group-hover:bg-[#141311]/60'}`} />
-                            </button>
+                            <li key={ch.key} className="snap-center shrink-0 w-[11rem] sm:w-auto">
+                                <a
+                                    href={`#job-${ch.key}`}
+                                    onClick={(e) => { e.preventDefault(); jump(ch.key) }}
+                                    aria-current={on ? 'true' : undefined}
+                                    className={`block h-full rounded-2xl px-4 py-3 border transition-all duration-300 ${on ? 'bg-[#141311] border-[#141311] text-[#f3efe6] shadow-[0_10px_24px_-12px_rgba(20,19,17,0.5)]' : ch.kind === 'study' ? 'border-dashed border-[#141311]/30 hover:border-[#141311]/60 hover:bg-white/40' : 'border-[#141311]/15 hover:border-[#141311]/50 hover:bg-white/50'}`}
+                                >
+                                    <span className={`block whitespace-nowrap font-mono text-[11px] tracking-[0.08em] ${on ? 'text-[#e0553d]' : 'text-[#141311]/50'}`}>{ch.years}</span>
+                                    <span className="mt-1 block font-[family-name:var(--font-display)] font-bold text-[17px] leading-tight">{ch.label}</span>
+                                    <span className={`mt-0.5 block text-[13px] leading-snug ${on ? 'text-white/60' : 'text-[#141311]/55'}`}>{ch.sub}</span>
+                                </a>
+                            </li>
                         )
                     })}
-                    {ticks.map((y, i) => (
-                        <span key={y} className={`absolute top-11 -translate-x-1/2 font-mono text-[10px] text-[#141311]/45 ${i % 2 ? 'hidden sm:block' : ''}`} style={{ left: `${pos(y * 12)}%` }}>
-                            {y}
-                        </span>
-                    ))}
-                </div>
-                <div className="flex gap-2 shrink-0">
-                    <button type="button" onClick={() => go(idx - 1)} disabled={idx === 0} aria-label="Previous chapter" className="grid place-items-center w-11 h-11 rounded-full border border-[#141311]/25 hover:bg-[#141311] hover:text-[#f3efe6] disabled:opacity-30 disabled:pointer-events-none transition-colors">←</button>
-                    <button type="button" onClick={() => go(idx + 1)} disabled={idx === CHAPTERS.length - 1} aria-label="Next chapter" className="grid place-items-center w-11 h-11 rounded-full border border-[#141311]/25 hover:bg-[#141311] hover:text-[#f3efe6] disabled:opacity-30 disabled:pointer-events-none transition-colors">→</button>
-                </div>
+                </ol>
+            </div>
+
+            <div className="mt-10 sm:mt-14 divide-y divide-[#141311]/10">
+                {STACK.map((c) => (
+                    <article key={c.key} id={`job-${c.key}`} className="py-14 sm:py-20 first:pt-4 sm:first:pt-6">
+                        <ChapterView c={c} />
+                    </article>
+                ))}
             </div>
         </section>
     )

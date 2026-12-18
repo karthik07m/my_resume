@@ -78,17 +78,17 @@
             "stack": "Appian 23 to 26, MySQL, AWS",
             "bullets": [
                 "Design and build performant Appian applications for complex federal compliance cases, keeping the Funding Form workflows fast and easy to use.",
-                "Work across the full lifecycle with SAIL, process models, expression rules, records, and CDTs, from database design to user experience.",
-                "Optimize MySQL stored procedures and data models for multi-table validation, retrieval, and inserts.",
-                "Contribute to performance analysis and system tuning, finding and fixing bottlenecks in process execution and SAIL load times.",
-                "Built reusable REST integrations through Appian Connected Systems against USAC's internal validation APIs.",
-                "Break down stories, define acceptance criteria, and support technical feature design each sprint.",
-                "Review peers' code and set the team's review standard for SAIL practices, CDT reuse, and security roles.",
-                "Troubleshoot emergent issues, ship bug fixes, and deploy features to higher environments.",
                 "Use Appian AI Document Classification and Document Extraction to process compliance forms, improving extraction accuracy and processing speed.",
+                "Work across the full lifecycle with SAIL, process models, expression rules, records, and CDTs, from database design to user experience.",
+                "Contribute to performance analysis and system tuning, finding and fixing bottlenecks in process execution and SAIL load times.",
+                "Mentor two junior Appian developers on platform standards and review practices.",
+                "Built reusable REST integrations through Appian Connected Systems against USAC's internal validation APIs.",
+                "Review peers' code and set the team's review standard for SAIL practices, CDT reuse, and security roles.",
                 "Plan new applications and speed up technical feature design with Appian AI Composer.",
                 "Generate test cases for critical expression rules with Appian AI, raising coverage and rule reliability.",
-                "Mentor two junior Appian developers on platform standards and review practices."
+                "Optimize MySQL stored procedures and data models for multi-table validation, retrieval, and inserts.",
+                "Break down stories, define acceptance criteria, and support technical feature design each sprint.",
+                "Troubleshoot emergent issues, ship bug fixes, and deploy features to higher environments."
             ],
             "boss": {
                 "name": "The Federal Compliance Hydra",
