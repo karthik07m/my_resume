@@ -87,8 +87,8 @@ function Seal({ className = '' }: { className?: string }) {
 // "02 / Experience" on the left, a short note on the right, a hairline under both.
 function Kicker({ n, label, aside, dark }: { n: string; label: string; aside?: string; dark?: boolean }) {
     return (
-        <div className={`flex items-baseline justify-between gap-4 pb-4 border-b font-mono text-[11px] uppercase tracking-[0.18em] ${dark ? 'border-white/15 text-white/55' : 'border-[#141311]/15 text-[#141311]/55'}`}>
-            <span><span className="text-[#c8361f]">{n}</span> / {label}</span>
+        <div className={`flex items-baseline justify-between gap-4 pb-4 border-b font-mono text-xs uppercase tracking-[0.18em] ${dark ? 'border-white/15 text-white/65' : 'border-[#141311]/15 text-[#141311]/65'}`}>
+            <span><span className={dark ? 'text-[#e0553d]' : 'text-[#c8361f]'}>{n}</span> / {label}</span>
             {aside && <span className="text-right">{aside}</span>}
         </div>
     )
@@ -97,9 +97,9 @@ function Kicker({ n, label, aside, dark }: { n: string; label: string; aside?: s
 // Two lines of very large type, the second one muted. Each line rises out of its own mask as it scrolls in.
 function BigTitle({ a, b, dark, as: Tag = 'h2' }: { a: string; b: string; dark?: boolean; as?: 'h1' | 'h2' }) {
     return (
-        <Tag className="lines font-[family-name:var(--font-display)] font-extrabold uppercase leading-[0.9] tracking-[-0.02em] text-[clamp(2.6rem,8vw,6.5rem)]">
+        <Tag className="lines font-[family-name:var(--font-display)] font-extrabold uppercase leading-[0.9] tracking-[-0.02em] text-[clamp(2.4rem,6vw,4.5rem)]">
             <span className="block overflow-hidden pb-[0.06em]"><span className="block">{a}</span></span>
-            <span className="block overflow-hidden pb-[0.06em]"><span className={`block ${dark ? 'text-white/40' : 'text-[#141311]/35'}`}>{b}</span></span>
+            <span className="block overflow-hidden pb-[0.06em]"><span className={`block ${dark ? 'text-white/40' : 'text-[#141311]/50'}`}>{b}</span></span>
         </Tag>
     )
 }
@@ -148,11 +148,11 @@ function Header({ active }: { active: string | null }) {
             <div className="mx-auto max-w-[1240px] px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
                 <a href="#top" onClick={(e) => go(e, 'top')} className="flex items-center gap-2.5 shrink-0">
                     <Seal className="w-8 h-8" />
-                    <span className="font-[family-name:var(--font-display)] font-extrabold uppercase leading-[0.95] text-[13px]">
-                        Mani Karthik<span className="text-[#c8361f]">.</span><br /><span className="text-[#141311]/50">Bollimuntha</span>
+                    <span className="font-[family-name:var(--font-display)] font-extrabold uppercase leading-[0.95] text-sm">
+                        Mani Karthik<span className="text-[#c8361f]">.</span><br /><span className="text-[#141311]/65">Bollimuntha</span>
                     </span>
                 </a>
-                <ul ref={navRef} className="relative hidden md:flex items-center p-1 rounded-full border border-[#141311]/15 bg-white/50">
+                <ul ref={navRef} className="relative hidden xl:flex items-center p-1 rounded-full border border-[#141311]/15 bg-white/50">
                     <li aria-hidden className="absolute top-1 bottom-1 left-0 w-[var(--w,0px)] translate-x-[var(--x,0px)] opacity-[var(--o,0)] rounded-full bg-[#141311] transition-[transform,width,opacity] duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)]" />
                     {SECTIONS.map((s) => (
                         <li key={s.id} className="relative">
@@ -160,7 +160,7 @@ function Header({ active }: { active: string | null }) {
                                 href={`#${s.id}`}
                                 onClick={(e) => go(e, s.id)}
                                 aria-current={active === s.id ? 'true' : undefined}
-                                className={`block px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors duration-300 ${active === s.id ? 'text-[#f3efe6]' : 'text-[#141311]/60 hover:text-[#141311]'}`}
+                                className={`block px-4 py-1.5 font-mono text-xs uppercase tracking-[0.14em] transition-colors duration-300 ${active === s.id ? 'text-[#f3efe6]' : 'text-[#141311]/65 hover:text-[#141311]'}`}
                             >
                                 {s.name}
                             </a>
@@ -168,7 +168,7 @@ function Header({ active }: { active: string | null }) {
                     ))}
                 </ul>
                 <div className="flex items-center gap-3 sm:gap-5 shrink-0">
-                    <button type="button" onClick={() => setView('anime')} className="hidden sm:block font-mono text-[11px] uppercase tracking-[0.14em] text-[#141311]/55 hover:text-[#c8361f] transition-colors">
+                    <button type="button" onClick={() => setView('anime')} className="hidden sm:block font-mono text-xs uppercase tracking-[0.14em] text-[#141311]/65 hover:text-[#c8361f] transition-colors">
                         Anime version
                     </button>
                     <a href={`${base}/${resume.resumeFile}`} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-2 pl-4 pr-3 py-2 rounded-full bg-[#c8361f] text-white text-sm font-semibold hover:bg-[#141311] transition-colors">
@@ -191,21 +191,22 @@ function Hero() {
 
     return (
         <section id="top" className="mx-auto max-w-[1240px] px-4 sm:px-8 pt-10 sm:pt-16 pb-16 sm:pb-24">
-            <div className="hero-in [--d:0ms]"><Kicker n="00" label={resume.title} aside={resume.location} /></div>
+            <div className="hero-in [--d:0ms]"><Kicker n="00" label="Résumé" aside={resume.location} /></div>
             <div className="mt-10 sm:mt-14 flex items-start justify-between gap-6">
                 <h1 className="font-[family-name:var(--font-display)] font-extrabold uppercase leading-[0.88] tracking-[-0.03em] text-[clamp(3rem,11vw,9.5rem)]">
                     <span className="block overflow-hidden pb-[0.05em]"><span className="hero-line block [--d:120ms]">{first} {rest[0]}</span></span>
-                    <span className="block overflow-hidden pb-[0.05em]"><span className="hero-line block [--d:240ms] text-[#141311]/30">{rest.slice(1).join(' ')}<span className="text-[#c8361f]">.</span></span></span>
+                    <span className="block overflow-hidden pb-[0.05em]"><span className="hero-line block [--d:240ms] text-[#141311]/50">{rest.slice(1).join(' ')}<span className="text-[#c8361f]">.</span></span></span>
                 </h1>
                 <Seal className="hero-in [--d:500ms] hidden sm:block w-20 h-20 lg:w-28 lg:h-28 mt-2" />
             </div>
+            <p className="hero-in [--d:360ms] mt-6 sm:mt-8 font-[family-name:var(--font-display)] font-bold leading-tight text-[clamp(1.5rem,3vw,2.25rem)]">{resume.title}</p>
 
             <div className="mt-12 sm:mt-16 grid lg:grid-cols-[1.25fr_1fr] gap-10 lg:gap-16 items-end">
                 <div className="hero-in [--d:420ms]">
                     <p className="text-xl sm:text-2xl leading-snug text-[#141311]/85 max-w-[36ch]">{resume.tagline}</p>
                     {appianCert && (
                         <p className="mt-6 inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-[#c8361f]/40 bg-[#c8361f]/[0.07] text-sm font-semibold">
-                            <span className="grid place-items-center w-5 h-5 rounded-full bg-[#c8361f] text-white text-[11px]" aria-hidden>✓</span>
+                            <span className="grid place-items-center w-5 h-5 rounded-full bg-[#c8361f] text-white text-xs" aria-hidden>✓</span>
                             {appianCert}
                         </p>
                     )}
@@ -216,7 +217,7 @@ function Hero() {
                             <div key={s.label} className="py-5 px-3 first:pl-0">
                                 <dt className="sr-only">{s.label}</dt>
                                 <dd className="font-[family-name:var(--font-display)] font-extrabold text-3xl sm:text-4xl leading-none">{s.val}</dd>
-                                <dd className="mt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#141311]/55">{s.label}</dd>
+                                <dd className="mt-2 font-mono text-xs uppercase tracking-[0.14em] text-[#141311]/65">{s.label}</dd>
                             </div>
                         ))}
                     </dl>
@@ -239,7 +240,7 @@ function Hero() {
 
             {/* The short version: where I am now, the clients before, and what else I build with. */}
             <div className="hero-in [--d:640ms] mt-14 sm:mt-20 pt-8 border-t border-[#141311]/15 grid md:grid-cols-[10rem_1fr_1fr] gap-6 md:gap-10">
-                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#141311]/55">Profile</p>
+                <p className="font-mono text-xs uppercase tracking-[0.16em] text-[#141311]/65">Profile</p>
                 {resume.about.slice(1).map((t) => (
                     <p key={t} className="text-[17px] leading-relaxed text-[#141311]/80">{t}</p>
                 ))}
@@ -259,11 +260,11 @@ function Skills() {
                         <div key={s.group} className="reveal group bg-[#141311] p-6 sm:p-8 hover:bg-[#1c1b18] transition-colors">
                             <div className="flex items-baseline justify-between">
                                 <h3 className="font-[family-name:var(--font-display)] font-bold text-2xl sm:text-3xl">{s.group}</h3>
-                                <span className="font-mono text-xs text-white/35 group-hover:text-[#e0553d] transition-colors">0{i + 1}</span>
+                                <span className="font-mono text-xs text-white/60 group-hover:text-[#e0553d] transition-colors">0{i + 1}</span>
                             </div>
                             <ul className="mt-5 flex flex-wrap gap-2">
                                 {s.items.map((it) => (
-                                    <li key={it} className="px-3 py-1 rounded-full border border-white/15 text-[13px] text-white/80 hover:border-[#e0553d] hover:text-white transition-colors">{it}</li>
+                                    <li key={it} className="px-3 py-1 rounded-full border border-white/15 text-[15px] text-white/80 hover:border-[#e0553d] hover:text-white transition-colors">{it}</li>
                                 ))}
                             </ul>
                         </div>
@@ -300,7 +301,7 @@ function JobBody({ job }: { job: Job }) {
             )}
             <ul className="mt-6 flex flex-wrap gap-2">
                 {job.stack.split(', ').map((t) => (
-                    <li key={t} className="px-3 py-1 rounded-full border border-[#141311]/20 font-mono text-[11px] text-[#141311]/70">{t}</li>
+                    <li key={t} className="px-3 py-1 rounded-full border border-[#141311]/20 font-mono text-xs text-[#141311]/70">{t}</li>
                 ))}
             </ul>
         </>
@@ -319,11 +320,11 @@ function ChapterView({ c }: { c: Chapter }) {
                 {c.kind === 'job' ? (
                     <>
                         <div>
-                            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#141311]/55">{c.job.company} · {c.job.location}</p>
-                            <h3 className="mt-4 font-[family-name:var(--font-display)] font-extrabold uppercase leading-[0.92] tracking-[-0.02em] text-[clamp(2.2rem,5vw,4rem)]">{c.job.role}</h3>
-                            <p className="mt-4 flex flex-wrap items-center gap-3 font-mono text-xs uppercase tracking-[0.14em] text-[#141311]/60">
+                            <p className="font-mono text-xs uppercase tracking-[0.16em] text-[#141311]/65">{c.job.company} · {c.job.location}</p>
+                            <h3 className="mt-4 font-[family-name:var(--font-display)] font-extrabold uppercase leading-[0.92] tracking-[-0.02em] text-[clamp(2rem,4vw,3.25rem)]">{c.job.role}</h3>
+                            <p className="mt-4 flex flex-wrap items-center gap-3 font-mono text-xs uppercase tracking-[0.14em] text-[#141311]/65">
                                 {c.job.start} – {c.job.end}
-                                {current && <span className="px-2 py-0.5 rounded-full bg-[#c8361f] text-white text-[10px]">Current</span>}
+                                {current && <span className="px-2 py-0.5 rounded-full bg-[#c8361f] text-white text-xs">Current</span>}
                             </p>
                             {c.job.client && (
                                 <p className="mt-6 border-l-2 border-[#c8361f] pl-4 text-[15px] leading-relaxed">
@@ -336,9 +337,9 @@ function ChapterView({ c }: { c: Chapter }) {
                 ) : (
                     <>
                         <div>
-                            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#141311]/55">Full-time study</p>
-                            <h3 className="mt-4 font-[family-name:var(--font-display)] font-extrabold uppercase leading-[0.92] tracking-[-0.02em] text-[clamp(2.2rem,5vw,4rem)]">{c.edu.degree}</h3>
-                            <p className="mt-4 font-mono text-xs uppercase tracking-[0.14em] text-[#141311]/60">{c.edu.period.replace(' to ', ' – ')}</p>
+                            <p className="font-mono text-xs uppercase tracking-[0.16em] text-[#141311]/65">Full-time study</p>
+                            <h3 className="mt-4 font-[family-name:var(--font-display)] font-extrabold uppercase leading-[0.92] tracking-[-0.02em] text-[clamp(2rem,4vw,3.25rem)]">{c.edu.degree}</h3>
+                            <p className="mt-4 font-mono text-xs uppercase tracking-[0.14em] text-[#141311]/65">{c.edu.period.replace(' to ', ' – ')}</p>
                         </div>
                         <div className="text-lg leading-relaxed text-[#141311]/80">
                             <p>{c.edu.school}{c.edu.note && ` · ${c.edu.note}`}</p>
@@ -407,9 +408,9 @@ function Experience() {
                                     aria-current={on ? 'true' : undefined}
                                     className={`block h-full rounded-2xl px-4 py-3 border transition-all duration-300 ${on ? 'bg-[#141311] border-[#141311] text-[#f3efe6] shadow-[0_10px_24px_-12px_rgba(20,19,17,0.5)]' : ch.kind === 'study' ? 'border-dashed border-[#141311]/30 hover:border-[#141311]/60 hover:bg-white/40' : 'border-[#141311]/15 hover:border-[#141311]/50 hover:bg-white/50'}`}
                                 >
-                                    <span className={`block whitespace-nowrap font-mono text-[11px] tracking-[0.08em] ${on ? 'text-[#e0553d]' : 'text-[#141311]/50'}`}>{ch.years}</span>
+                                    <span className={`block whitespace-nowrap font-mono text-xs tracking-[0.08em] ${on ? 'text-[#e0553d]' : 'text-[#141311]/65'}`}>{ch.years}</span>
                                     <span className="mt-1 block font-[family-name:var(--font-display)] font-bold text-[17px] leading-tight">{ch.label}</span>
-                                    <span className={`mt-0.5 block text-[13px] leading-snug ${on ? 'text-white/60' : 'text-[#141311]/55'}`}>{ch.sub}</span>
+                                    <span className={`mt-0.5 block text-sm leading-snug ${on ? 'text-white/60' : 'text-[#141311]/65'}`}>{ch.sub}</span>
                                 </a>
                             </li>
                         )
@@ -439,15 +440,15 @@ function Projects() {
 
                 <div className="mt-14 grid lg:grid-cols-[1.1fr_0.9fr] gap-12 lg:gap-16">
                     <div key={p.name} className="project-in min-h-[20rem]">
-                        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/50">{p.kind} · {p.year}</p>
-                        <h3 className="mt-4 font-[family-name:var(--font-display)] font-extrabold uppercase leading-[0.92] tracking-[-0.02em] text-[clamp(2.4rem,5.5vw,4.5rem)]">{p.name}</h3>
+                        <p className="font-mono text-xs uppercase tracking-[0.16em] text-white/60">{p.kind} · {p.year}</p>
+                        <h3 className="mt-4 font-[family-name:var(--font-display)] font-extrabold uppercase leading-[0.92] tracking-[-0.02em] text-[clamp(2.2rem,4.5vw,3.5rem)]">{p.name}</h3>
                         <p className="mt-6 text-lg leading-relaxed text-white/75 max-w-[48ch]">{p.description}</p>
                         <a href={p.url} target="_blank" rel="noopener noreferrer" className="group mt-8 inline-flex items-center gap-3 px-5 py-3 rounded-full bg-[#f3efe6] text-[#141311] text-sm font-semibold hover:bg-[#c8361f] hover:text-white transition-colors">
                             {p.linkLabel} <span className="transition-transform group-hover:translate-x-1">→</span>
                         </a>
                     </div>
                     <div>
-                        <div className="flex justify-between font-mono text-[11px] uppercase tracking-[0.16em] text-white/45 pb-3 border-b border-white/15">
+                        <div className="flex justify-between font-mono text-xs uppercase tracking-[0.16em] text-white/60 pb-3 border-b border-white/15">
                             <span>Index</span><span>{String(sel + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}</span>
                         </div>
                         <ul>
@@ -461,9 +462,9 @@ function Projects() {
                                         aria-pressed={i === sel}
                                         className="group w-full flex items-center gap-4 py-4 border-b border-white/10 text-left"
                                     >
-                                        <span className={`font-mono text-xs transition-colors ${i === sel ? 'text-[#e0553d]' : 'text-white/35'}`}>0{i + 1}</span>
-                                        <span className={`flex-1 text-lg transition-all duration-300 ${i === sel ? 'text-white translate-x-1' : 'text-white/55 group-hover:text-white/80'}`}>{q.name}</span>
-                                        <span className="font-mono text-xs text-white/35">{q.year}</span>
+                                        <span className={`font-mono text-xs transition-colors ${i === sel ? 'text-[#e0553d]' : 'text-white/60'}`}>0{i + 1}</span>
+                                        <span className={`flex-1 text-lg transition-all duration-300 ${i === sel ? 'text-white translate-x-1' : 'text-white/65 group-hover:text-white/80'}`}>{q.name}</span>
+                                        <span className="font-mono text-xs text-white/60">{q.year}</span>
                                         <span className={`h-px bg-[#e0553d] transition-all duration-500 ${i === sel ? 'w-8' : 'w-0'}`} aria-hidden />
                                     </button>
                                 </li>
@@ -484,14 +485,14 @@ function Education() {
             <div className="mt-14 grid md:grid-cols-2 gap-5">
                 {resume.education.map((e) => (
                     <div key={e.degree} className="reveal rounded-3xl border border-[#141311]/15 p-7 hover:border-[#141311]/40 transition-colors">
-                        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#141311]/55">{e.period.replace(' to ', ' – ')}</p>
+                        <p className="font-mono text-xs uppercase tracking-[0.16em] text-[#141311]/65">{e.period.replace(' to ', ' – ')}</p>
                         <h3 className="mt-3 font-[family-name:var(--font-display)] font-bold text-2xl">{e.degree}</h3>
                         <p className="mt-1 text-[#141311]/65">{e.school}{e.note && ` · ${e.note}`}</p>
                     </div>
                 ))}
                 {resume.certifications.map((c) => (
                     <div key={c} className="reveal rounded-3xl bg-[#c8361f]/[0.07] border border-[#c8361f]/25 p-7">
-                        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#c8361f]">Certification</p>
+                        <p className="font-mono text-xs uppercase tracking-[0.16em] text-[#b3301b]">Certification</p>
                         <h3 className="mt-3 font-[family-name:var(--font-display)] font-bold text-2xl">{c}</h3>
                     </div>
                 ))}
@@ -518,7 +519,7 @@ function Contact() {
                         </div>
                     </div>
                 </div>
-                <footer className="mt-24 pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.14em] text-white/40 print:hidden">
+                <footer className="mt-24 pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 font-mono text-xs uppercase tracking-[0.14em] text-white/60 print:hidden">
                     <span>I built this site myself with Next.js.</span>
                     <button type="button" onClick={() => setView('anime')} className="hover:text-[#e0553d] transition-colors">アニメ版 · Switch to the anime version →</button>
                 </footer>
