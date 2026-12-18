@@ -1,7 +1,7 @@
 :HL["/my_resume/_next/static/chunks/7af0e173cf372ed8.css","style"]
-:HL["/my_resume/_next/static/chunks/9b98415674cb2667.css","style"]
+:HL["/my_resume/_next/static/chunks/295eab129fd26f52.css","style"]
 :HL["/my_resume/_next/static/media/017d9bea37084d9b-s.p.b9b1d907.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/my_resume/_next/static/media/797e433ab948586e-s.p.29207c2f.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/my_resume/_next/static/media/caa3a2e1cccd8315-s.p.3b6cae6d.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/my_resume/_next/static/chunks/0d9c643ed297e1e2.css","style"]
-0:{"buildId":"ncez1seHAhlv5tCXbOVMr","tree":{"name":"","paramType":null,"paramKey":"","hasRuntimePrefetch":false,"slots":{"children":{"name":"__PAGE__","paramType":null,"paramKey":"__PAGE__","hasRuntimePrefetch":false,"slots":null,"isRootLayout":false}},"isRootLayout":true},"staleTime":300}
+0:{"buildId":"lw_wX84pk0RCqt9xpazOU","tree":{"name":"","paramType":null,"paramKey":"","hasRuntimePrefetch":false,"slots":{"children":{"name":"__PAGE__","paramType":null,"paramKey":"__PAGE__","hasRuntimePrefetch":false,"slots":null,"isRootLayout":false}},"isRootLayout":true},"staleTime":300}
